@@ -58,6 +58,22 @@ class Test {
             }
         });
 
+        // Collections forced on another thread all along: the thread parked
+        // in waitEvents must never hold them (it is out of the GC there)
+        var collecting = true;
+        var slowest = 0.0;
+        var collections = 0;
+        Thread.create(() -> {
+            while (collecting) {
+                final start = haxe.Timer.stamp();
+                cpp.vm.Gc.run(true);
+                final spent = haxe.Timer.stamp() - start;
+                if (spent > slowest) slowest = spent;
+                collections++;
+                Sys.sleep(0.01);
+            }
+        });
+
         Sys.sleep(0.3);
         File.saveContent(root + '/a.txt', 'one');
         Sys.sleep(0.3);
@@ -88,8 +104,15 @@ class Test {
         while (received.pop(false) != null) late++;
         FileSystem.deleteFile(root + '/a.txt');
 
+        // A watch added and removed while collections go on
+        final other = Efsw.addWatch(sub, false);
+        Efsw.removeWatch(other);
+
         running = false;
         Efsw.interrupt();
+        collecting = false;
+        Sys.sleep(0.05);
+        Sys.println('collections: ' + collections + ', slowest ' + Math.round(slowest * 1000) + ' ms');
 
         final text = lines.join('\n');
         final problems:Array<String> = [];
@@ -101,6 +124,8 @@ class Test {
         expect('b.txt deleted', text.indexOf('delete b.txt') >= 0);
         expect('no event after removeWatch (got ' + late + ')', late == 0);
         expect('same folder twice refused', again < 0);
+        expect('collections went on (' + collections + ')', collections > 50);
+        expect('no collection held by a waiting thread (slowest ' + Math.round(slowest * 1000) + ' ms)', slowest < 0.25);
         if (problems.length == 0) Sys.println('OK');
         else {
             Sys.println('FAILED: ' + problems.join(' / '));

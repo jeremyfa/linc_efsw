@@ -25,7 +25,7 @@ sys.thread.Thread.create(() -> {
 ```
 
 - One watcher is shared by the process, on its own thread, created at the first `addWatch`.
-- `waitEvents` leaves the GC while it waits: a thread parked there never holds a collection.
+- `waitEvents` leaves the GC while it waits: a thread parked there never holds a collection. So do `addWatch` and `removeWatch`, which can take a while (inotify walks the whole tree of a recursive watch). The test checks it with collections forced on another thread.
 - `pollEvents` can be called from any Haxe thread. `directories` end with a separator, `names` are relative to them, `oldNames` is set for `EfswAction.MOVED`.
 - The same event can come more than once (FSEvents reports a creation and a write together, for instance): treat events as a hint that something changed under a folder, and compare with what you knew.
 - `addWatch` on a folder already watched returns `EfswError.FILE_REPEATED`.

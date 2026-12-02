@@ -20,6 +20,10 @@ namespace linc {
             std::string oldName;
         };
 
+        // Held only for a few instructions, and never across a change of
+        // GC zone: a thread that leaves a free zone can stop there for a
+        // collection, and must not hold this mutex then, or a thread waiting
+        // for it would keep the collection from starting.
         static std::mutex mutex;
         static std::condition_variable condition;
         static std::deque<Event> events;
@@ -56,16 +60,25 @@ namespace linc {
             return watcher;
         }
 
+        // addWatch and removeWatch can take a while (inotify walks the whole
+        // tree of a recursive watch, removing a watch waits for the thread
+        // of efsw): the calling thread leaves the GC meanwhile, so that a
+        // collection asked by another thread never waits for them. Nothing
+        // of Haxe is touched inside the zone.
+
         int addWatch(::String directory, bool recursive) {
-            ::efsw::FileWatcher *w = sharedWatcher();
             std::string path(directory.utf8_str());
-            ::efsw::WatchID id = w->addWatch(path, listener, recursive);
+            hx::EnterGCFreeZone();
+            ::efsw::WatchID id = sharedWatcher()->addWatch(path, listener, recursive);
+            hx::ExitGCFreeZone();
             return (int)id;
         }
 
         void removeWatch(int watchId) {
             if (watchId <= 0) return;
+            hx::EnterGCFreeZone();
             sharedWatcher()->removeWatch((::efsw::WatchID)watchId);
+            hx::ExitGCFreeZone();
         }
 
         ::String lastError() {
