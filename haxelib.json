@@ -1,0 +1,11 @@
+{
+  "name": "linc_efsw",
+  "url": "https://github.com/jeremyfa/linc_efsw",
+  "license": "MIT",
+  "tags": ["linc", "cpp", "native", "file", "watch", "efsw"],
+  "description": "Haxe native bindings for efsw, folder watching with the notifications of the system",
+  "version": "1.0.0",
+  "releasenote": "First version, efsw 1.7.3",
+  "contributors": ["jeremyfa"],
+  "dependencies": {}
+}

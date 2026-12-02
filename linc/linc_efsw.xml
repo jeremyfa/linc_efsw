@@ -1,0 +1,76 @@
+<xml>
+
+    <!-- efsw itself: no hxcpp header in these files -->
+    <files id="linc_efsw">
+        <compilerflag value="-I${LINC_EFSW_PATH}lib/efsw/include"/>
+        <compilerflag value="-I${LINC_EFSW_PATH}lib/efsw/src"/>
+        <compilerflag value="-DNDEBUG"/>
+
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/Debug.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/DirectorySnapshot.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/DirectorySnapshotDiff.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/DirWatcherGeneric.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileActionBatch.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileInfo.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileSystem.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcher.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherCWrapper.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherGeneric.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherImpl.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/Log.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/String.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/System.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/Watcher.cpp"/>
+        <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/WatcherGeneric.cpp"/>
+
+        <section if="windows">
+            <compilerflag value="-D_SCL_SECURE_NO_WARNINGS"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/platform/win/FileSystemImpl.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/platform/win/SystemImpl.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherWin32.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/WatcherWin32.cpp"/>
+        </section>
+
+        <section unless="windows">
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/platform/posix/FileSystemImpl.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/platform/posix/SystemImpl.cpp"/>
+        </section>
+
+        <section if="macos">
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherFSEvents.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherKqueue.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/WatcherFSEvents.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/WatcherKqueue.cpp"/>
+        </section>
+
+        <section if="linux">
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/FileWatcherInotify.cpp"/>
+            <file name="${LINC_EFSW_PATH}lib/efsw/src/efsw/WatcherInotify.cpp"/>
+        </section>
+    </files>
+
+    <!-- The binding, which uses hxcpp -->
+    <files id="haxe">
+        <compilerflag value="-I${LINC_EFSW_PATH}linc"/>
+        <compilerflag value="-I${LINC_EFSW_PATH}lib/efsw/include"/>
+        <file name="${LINC_EFSW_PATH}linc/linc_efsw.cpp"/>
+    </files>
+
+    <files id="__main__">
+        <compilerflag value="-I${LINC_EFSW_PATH}linc"/>
+    </files>
+
+    <target id="haxe">
+        <files id="linc_efsw"/>
+
+        <section if="macos">
+            <vflag name="-framework" value="CoreFoundation"/>
+            <vflag name="-framework" value="CoreServices"/>
+        </section>
+
+        <section if="linux">
+            <lib name="-lpthread"/>
+        </section>
+    </target>
+
+</xml>
